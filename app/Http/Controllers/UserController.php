@@ -1,12 +1,13 @@
 <?php
 
-// Gère les membres : formulaire d'inscription et création du compte.
+// Gère les membres : inscription, page profil et modification du profil.
 
 namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -38,5 +39,43 @@ class UserController extends Controller
         $request->session()->regenerate();
 
         return redirect('/');
+    }
+
+    public function show(User $user)
+    {
+        return view('users.show', ['user' => $user]);
+    }
+
+    public function edit(User $user)
+    {
+        Gate::authorize('update-user', $user);
+
+        return view('users.edit', ['user' => $user]);
+    }
+
+    // Met à jour le nom, la bio et, si une image est envoyée, la photo de profil.
+    public function update(Request $request, User $user)
+    {
+        Gate::authorize('update-user', $user);
+
+        $request->validate([
+            'name' => 'required|max:255',
+            'bio' => 'nullable|max:1000',
+            'photo' => 'nullable|image|max:2048',
+        ]);
+
+        $user->name = request('name');
+        $user->bio = request('bio');
+
+        if ($_FILES['photo']['error'] == 0) {
+            $extension = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
+            $fileName = 'user_' . $user->id . '_' . time() . '.' . $extension;
+            move_uploaded_file($_FILES['photo']['tmp_name'], public_path('photos/' . $fileName));
+            $user->photo = $fileName;
+        }
+
+        $user->save();
+
+        return redirect('/users/' . $user->id);
     }
 }

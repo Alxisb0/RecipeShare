@@ -18,7 +18,8 @@
             <div class="flex items-center gap-4">
                 {{-- Liens de connexion / inscription / profil --}}
                 @if (Auth::check())
-                    <span class="text-gray-600">Bonjour, {{ Auth::user()->name }}</span>
+                    <a href="/favorites" class="hover:text-orange-600">Mes favoris</a>
+                    <a href="/users/{{ Auth::id() }}" class="hover:text-orange-600">Mon profil ({{ Auth::user()->name }})</a>
                     <form method="POST" action="/logout">
                         @csrf
                         <button type="submit" class="text-orange-600 hover:underline">Déconnexion</button>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LikeController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -10,7 +12,17 @@ Route::get('/', function () {
 
 Route::get('/users/create', [UserController::class, 'create']);
 Route::post('/users', [UserController::class, 'store']);
+Route::get('/users/{user}', [UserController::class, 'show']);
+Route::get('/users/{user}/edit', [UserController::class, 'edit']);
+Route::patch('/users/{user}', [UserController::class, 'update']);
 
 Route::get('/login', [SessionController::class, 'create']);
 Route::post('/login', [SessionController::class, 'store']);
 Route::post('/logout', [SessionController::class, 'destroy']);
+
+Route::post('/recipes/{recipe}/likes', [LikeController::class, 'store']);
+Route::delete('/recipes/{recipe}/likes', [LikeController::class, 'destroy']);
+
+Route::get('/favorites', [FavoriteController::class, 'index']);
+Route::post('/recipes/{recipe}/favorites', [FavoriteController::class, 'store']);
+Route::delete('/recipes/{recipe}/favorites', [FavoriteController::class, 'destroy']);
