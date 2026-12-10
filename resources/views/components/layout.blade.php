@@ -11,7 +11,7 @@
     <header class="bg-white shadow">
         <nav class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="flex items-center gap-6">
-                <a href="{{ route('home') }}" class="text-2xl font-bold text-orange-600">RecipeShare</a>
+                <a href="/" class="text-2xl font-bold text-orange-600">RecipeShare</a>
                 {{-- Liens des recettes --}}
             </div>
 
