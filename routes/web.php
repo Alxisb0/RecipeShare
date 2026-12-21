@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\SessionController;
@@ -15,6 +17,7 @@ Route::post('/users', [UserController::class, 'store']);
 Route::get('/users/{user}', [UserController::class, 'show']);
 Route::get('/users/{user}/edit', [UserController::class, 'edit']);
 Route::patch('/users/{user}', [UserController::class, 'update']);
+Route::delete('/users/{user}', [UserController::class, 'destroy']);
 
 Route::get('/login', [SessionController::class, 'create']);
 Route::post('/login', [SessionController::class, 'store']);
@@ -26,3 +29,7 @@ Route::delete('/recipes/{recipe}/likes', [LikeController::class, 'destroy']);
 Route::get('/favorites', [FavoriteController::class, 'index']);
 Route::post('/recipes/{recipe}/favorites', [FavoriteController::class, 'store']);
 Route::delete('/recipes/{recipe}/favorites', [FavoriteController::class, 'destroy']);
+
+Route::get('/admin', [AdminController::class, 'index']);
+Route::post('/categories', [CategoryController::class, 'store']);
+Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);

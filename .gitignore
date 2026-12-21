@@ -29,3 +29,10 @@ Thumbs.db
 # Notes personnelles pour la présentation
 NOTES_PRESENTATION.md
 _a_supprimer/
+
+# Fichiers de Laravel Boost (consignes pour assistants IA, inutiles pour le site)
+.claude/
+AGENTS.md
+CLAUDE.md
+boost.json
+.mcp.json

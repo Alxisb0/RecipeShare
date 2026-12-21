@@ -1,6 +1,6 @@
 <?php
 
-// Gère les membres : inscription, page profil et modification du profil.
+// Gère les membres : inscription, page profil, modification du profil et suppression par un administrateur.
 
 namespace App\Http\Controllers;
 
@@ -77,5 +77,14 @@ class UserController extends Controller
         $user->save();
 
         return redirect('/users/' . $user->id);
+    }
+
+    public function destroy(User $user)
+    {
+        Gate::authorize('admin');
+
+        $user->delete();
+
+        return redirect('/admin');
     }
 }

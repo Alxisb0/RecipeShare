@@ -22,6 +22,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
+        User::factory()->create([
+            'name' => 'Admin',
+            'email' => 'admin@recipeshare.fr',
+            'is_admin' => true,
+        ]);
+
         $this->call([
             IngredientSeeder::class,
             AllergenSeeder::class,
