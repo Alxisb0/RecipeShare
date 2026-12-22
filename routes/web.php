@@ -16,3 +16,5 @@ Route::get('/recipes/{id}', [RecipeController::class, 'show']);
 Route::get('/recipes/{id}/edit', [RecipeController::class, 'edit']);
 Route::patch('/recipes/{id}', [RecipeController::class, 'update']);
 Route::delete('/recipes/{id}', [RecipeController::class, 'destroy']);
+
+Route::post('/recipes/{id}/comments', [RecipeController::class, 'comment']);
