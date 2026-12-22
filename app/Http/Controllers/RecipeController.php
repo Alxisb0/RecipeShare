@@ -10,16 +10,60 @@ use App\Models\Allergen;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class RecipeController extends Controller
 {
     // Afficher toutes les recettes
-    public function index()
-    {
-        $recipes = Recipe::all();
+ // Afficher les recettes avec recherche et filtres
+public function index(Request $request)
+{
+    $query = Recipe::with('category', 'recipeIngredients.ingredient', 'allergens');
 
-        return view('recipes.index', compact('recipes'));
+    if ($request->filled('search')) {
+        $query->where('title', 'like', '%' . $request->search . '%');
     }
+
+    if ($request->filled('category_id')) {
+        $query->where('category_id', $request->category_id);
+    }
+
+    if ($request->filled('ingredient_id')) {
+        $query->whereHas('recipeIngredients', function ($q) use ($request) {
+            $q->where('ingredient_id', $request->ingredient_id);
+        });
+    }
+
+    if ($request->filled('allergen_id')) {
+        $query->whereHas('allergens', function ($q) use ($request) {
+            $q->where('allergens.id', $request->allergen_id);
+        });
+    }
+
+    $recipes = $query->latest()->get();
+
+    $categories = Category::all();
+    $ingredients = Ingredient::all();
+    $allergens = Allergen::all();
+
+    return view('recipes.index', compact(
+        'recipes',
+        'categories',
+        'ingredients',
+        'allergens'
+    ));
+}
+
+// Afficher les dernières recettes sur la page d'accueil
+public function home()
+{
+    $recipes = Recipe::with('category')
+        ->latest()
+        ->take(6)
+        ->get();
+
+    return view('home', compact('recipes'));
+}
 
     // Afficher le formulaire de création
     public function create()
