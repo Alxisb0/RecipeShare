@@ -36,9 +36,14 @@ class RecipeController extends Controller
 
         $allRecipes = $query->orderBy('created_at', 'desc')->get();
 
+        $ingredient = null;
+        if (request('ingredient')) {
+            $ingredient = Ingredient::where('name', request('ingredient'))->first();
+        }
+
         $recipes = [];
         foreach ($allRecipes as $recipe) {
-            if ($this->matchesFilters($recipe)) {
+            if ($this->matchesFilters($recipe, $ingredient)) {
                 $recipes[] = $recipe;
             }
         }
@@ -223,12 +228,16 @@ class RecipeController extends Controller
         }
     }
 
-    private function matchesFilters(Recipe $recipe)
+    private function matchesFilters(Recipe $recipe, $ingredient)
     {
-        if (request('ingredient_id')) {
+        if (request('ingredient')) {
+            if (! $ingredient) {
+                return false;
+            }
+
             $found = false;
             foreach ($recipe->recipeIngredients as $line) {
-                if ($line->ingredient_id == request('ingredient_id')) {
+                if ($line->ingredient_id == $ingredient->id) {
                     $found = true;
                 }
             }

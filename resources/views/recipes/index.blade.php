@@ -26,13 +26,13 @@
         </div>
 
         <div>
-            <label for="ingredient_id" class="block text-sm font-medium mb-1">Avec l'ingrédient</label>
-            <select id="ingredient_id" name="ingredient_id" class="w-full border rounded px-3 py-2">
-                <option value="">Tous</option>
+            <label for="ingredient" class="block text-sm font-medium mb-1">Avec l'ingrédient</label>
+            <input type="text" id="ingredient" name="ingredient" value="{{ request('ingredient') }}" list="liste-ingredients" placeholder="ex : farine" class="w-full border rounded px-3 py-2">
+            <datalist id="liste-ingredients">
                 @foreach ($ingredients as $ingredient)
-                    <option value="{{ $ingredient->id }}" @if (request('ingredient_id') == $ingredient->id) selected @endif>{{ $ingredient->name }}</option>
+                    <option value="{{ $ingredient->name }}">
                 @endforeach
-            </select>
+            </datalist>
         </div>
 
         <div>
@@ -64,8 +64,11 @@
                     @endif
                     <div class="p-4">
                         <h2 class="text-lg font-bold">{{ $recipe->title }}</h2>
-                        <p class="text-sm text-gray-500">{{ $recipe->category->name }} · par {{ $recipe->user->name }}</p>
-                        <p class="text-sm text-gray-500 mt-1">❤️ {{ $recipe->likes->count() }} · 💬 {{ $recipe->comments->count() }}</p>
+                        <p class="text-sm text-gray-500">{{ $recipe->category->name }}</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-500">
+                            <span class="flex items-center gap-2">@if ($recipe->user->photo)<img src="/photos/{{ $recipe->user->photo }}" alt="" class="w-6 h-6 rounded-full object-cover">@else<span class="w-6 h-6 rounded-full bg-orange-200 text-orange-700 text-xs font-bold flex items-center justify-center">{{ mb_substr($recipe->user->name, 0, 1) }}</span>@endif {{ $recipe->user->name }}</span>
+                            <span>❤️ {{ $recipe->likes->count() }} · 💬 {{ $recipe->comments->count() }}</span>
+                        </div>
                     </div>
                 </a>
             @endforeach

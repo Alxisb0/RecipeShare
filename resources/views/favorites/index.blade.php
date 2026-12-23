@@ -12,7 +12,7 @@
                 <li class="bg-white rounded-lg shadow p-4 flex justify-between items-start">
                     <div>
                         <a href="/recipes/{{ $favorite->recipe->id }}" class="font-semibold hover:text-orange-600">{{ $favorite->recipe->title }}</a>
-                        <p class="text-sm text-gray-500">par {{ $favorite->recipe->user->name }}</p>
+                        <p class="flex items-center gap-2 text-sm text-gray-500 mt-1">@if ($favorite->recipe->user->photo)<img src="/photos/{{ $favorite->recipe->user->photo }}" alt="" class="w-6 h-6 rounded-full object-cover">@else<span class="w-6 h-6 rounded-full bg-orange-200 text-orange-700 text-xs font-bold flex items-center justify-center">{{ mb_substr($favorite->recipe->user->name, 0, 1) }}</span>@endif {{ $favorite->recipe->user->name }}</p>
                     </div>
                     <form method="POST" action="/recipes/{{ $favorite->recipe->id }}/favorites">
                         @csrf

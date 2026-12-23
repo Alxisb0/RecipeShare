@@ -23,7 +23,11 @@
                     @endif
                     <div class="p-4">
                         <h3 class="text-lg font-bold">{{ $recipe->title }}</h3>
-                        <p class="text-sm text-gray-500">{{ $recipe->category->name }} · par {{ $recipe->user->name }}</p>
+                        <p class="text-sm text-gray-500">{{ $recipe->category->name }}</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-500">
+                            <span class="flex items-center gap-2">@if ($recipe->user->photo)<img src="/photos/{{ $recipe->user->photo }}" alt="" class="w-6 h-6 rounded-full object-cover">@else<span class="w-6 h-6 rounded-full bg-orange-200 text-orange-700 text-xs font-bold flex items-center justify-center">{{ mb_substr($recipe->user->name, 0, 1) }}</span>@endif {{ $recipe->user->name }}</span>
+                            <span>❤️ {{ $recipe->likes->count() }} · 💬 {{ $recipe->comments->count() }}</span>
+                        </div>
                     </div>
                 </a>
             @endforeach

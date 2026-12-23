@@ -1,6 +1,6 @@
 <?php
 
-// Espace d'administration : liste des catégories, recettes, commentaires et membres à gérer.
+// Espace d'administration : catégories, et recherche dans les recettes, commentaires et membres (20 résultats maximum).
 
 namespace App\Http\Controllers;
 
@@ -18,9 +18,12 @@ class AdminController extends Controller
 
         return view('admin.index', [
             'categories' => Category::all(),
-            'recipes' => Recipe::all(),
-            'comments' => Comment::all(),
-            'users' => User::all(),
+            'recipes' => Recipe::where('title', 'like', '%' . request('recipe_search') . '%')
+                ->orderBy('created_at', 'desc')->take(20)->get(),
+            'comments' => Comment::where('content', 'like', '%' . request('comment_search') . '%')
+                ->orderBy('created_at', 'desc')->take(20)->get(),
+            'users' => User::where('name', 'like', '%' . request('user_search') . '%')
+                ->orderBy('name')->take(20)->get(),
         ]);
     }
 }

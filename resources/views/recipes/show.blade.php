@@ -12,7 +12,7 @@
         <div class="p-8">
             <p class="text-sm font-semibold text-orange-600 uppercase">{{ $recipe->category->name }}</p>
             <h1 class="text-3xl font-bold mt-1">{{ $recipe->title }}</h1>
-            <p class="text-gray-500 mt-1">par <a href="/users/{{ $recipe->user->id }}" class="underline hover:text-orange-600">{{ $recipe->user->name }}</a></p>
+            <a href="/users/{{ $recipe->user->id }}" class="inline-flex items-center gap-2 mt-2 text-gray-600 hover:text-orange-600">@if ($recipe->user->photo)<img src="/photos/{{ $recipe->user->photo }}" alt="" class="w-8 h-8 rounded-full object-cover">@else<span class="w-8 h-8 rounded-full bg-orange-200 text-orange-700 text-sm font-bold flex items-center justify-center">{{ mb_substr($recipe->user->name, 0, 1) }}</span>@endif <span>par <span class="underline">{{ $recipe->user->name }}</span></span></a>
 
             <div class="flex flex-wrap items-center gap-3 mt-5">
                 @if (Auth::check())
@@ -44,7 +44,7 @@
                 @endcan
 
                 @can('delete-recipe', $recipe)
-                    <form method="POST" action="/recipes/{{ $recipe->id }}">
+                    <form method="POST" action="/recipes/{{ $recipe->id }}" onsubmit="return confirm('Supprimer définitivement cette recette ?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="rounded px-4 py-2 text-red-600 hover:underline">Supprimer</button>
@@ -88,9 +88,12 @@
 
         @foreach ($recipe->comments as $comment)
             <div class="border-b py-3 flex justify-between gap-4">
-                <p><a href="/users/{{ $comment->user->id }}" class="font-semibold hover:text-orange-600">{{ $comment->user->name }}</a> : {{ $comment->content }}</p>
+                <div class="flex gap-3">
+                    <a href="/users/{{ $comment->user->id }}" class="shrink-0">@if ($comment->user->photo)<img src="/photos/{{ $comment->user->photo }}" alt="" class="w-9 h-9 rounded-full object-cover">@else<span class="w-9 h-9 rounded-full bg-orange-200 text-orange-700 text-sm font-bold flex items-center justify-center">{{ mb_substr($comment->user->name, 0, 1) }}</span>@endif</a>
+                    <p><a href="/users/{{ $comment->user->id }}" class="font-semibold hover:text-orange-600">{{ $comment->user->name }}</a><br>{{ $comment->content }}</p>
+                </div>
                 @can('delete-comment', $comment)
-                    <form method="POST" action="/comments/{{ $comment->id }}">
+                    <form method="POST" action="/comments/{{ $comment->id }}" onsubmit="return confirm('Supprimer ce commentaire ?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="text-sm text-red-600 hover:underline">Supprimer</button>

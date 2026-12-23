@@ -26,7 +26,7 @@
                         <a href="/admin" class="font-semibold text-orange-700 hover:underline">Administration</a>
                     @endcan
                     <a href="/favorites" class="hover:text-orange-600">Mes favoris</a>
-                    <a href="/users/{{ Auth::id() }}" class="hover:text-orange-600">Mon profil ({{ Auth::user()->name }})</a>
+                    <a href="/users/{{ Auth::id() }}" class="flex items-center gap-2 hover:text-orange-600">@if (Auth::user()->photo)<img src="/photos/{{ Auth::user()->photo }}" alt="" class="w-8 h-8 rounded-full object-cover">@else<span class="w-8 h-8 rounded-full bg-orange-200 text-orange-700 text-sm font-bold flex items-center justify-center">{{ mb_substr(Auth::user()->name, 0, 1) }}</span>@endif Mon profil</a>
                     <form method="POST" action="/logout">
                         @csrf
                         <button type="submit" class="text-orange-600 hover:underline">Déconnexion</button>

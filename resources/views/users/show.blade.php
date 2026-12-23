@@ -7,7 +7,7 @@
             <img src="/photos/{{ $user->photo }}" alt="Photo de {{ $user->name }}" class="w-32 h-32 rounded-full object-cover">
         @else
             <div class="w-32 h-32 rounded-full bg-orange-200 flex items-center justify-center text-4xl font-bold text-orange-700">
-                {{ substr($user->name, 0, 1) }}
+                {{ mb_substr($user->name, 0, 1) }}
             </div>
         @endif
 
