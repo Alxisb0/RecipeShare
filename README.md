@@ -1,58 +1,128 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RecipeShare
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plateforme web de partage et de découverte de recettes de cuisine, réalisée avec **Laravel 13** dans le cadre du projet Laravel.
 
-## About Laravel
+**Projet réalisé par Alexis Bollengier et Syntyche Djuissi.**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Les membres publient leurs recettes (ingrédients, étapes, catégorie, allergènes, photo) et découvrent celles des autres. Ils peuvent aussi les liker, les enregistrer en favori et les commenter.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fonctionnalités
 
-## Learning Laravel
+**Visiteurs**
+- Consulter la liste des recettes (12 par page) et le détail d'une recette
+- Rechercher une recette par son nom
+- Filtrer par catégorie, par ingrédient et « sans un allergène »
+- Créer un compte et se connecter
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Membres connectés**
+- Publier une recette, et modifier ou supprimer **ses propres** recettes
+- Ingrédients proposés pendant la saisie ; un nouvel ingrédient est ajouté automatiquement à la liste commune
+- Indiquer les allergènes présents et ajouter une photo
+- Liker une recette, l'ajouter à ses favoris (page « Mes favoris ») et la commenter
+- Modifier son profil : nom, bio et photo
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Administrateurs**
+- Créer et supprimer des catégories
+- Rechercher et supprimer des recettes, des commentaires et des comptes
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Technologies
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Rôle | Outil |
+|---|---|
+| Backend | Laravel 13 (PHP 8.3 ou plus) |
+| Base de données | MySQL, tables créées par des migrations |
+| Frontend | Vues Blade et Tailwind CSS |
+| Authentification | Faite à la main avec `Auth::attempt()` (sans starter kit) |
+| Droits | Gates Laravel |
+| Données de démo | Seeders et factory `User` |
+| Outils | Composer, npm, Vite, Artisan, Git et GitHub |
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
+## Installation
+
+**Prérequis :** PHP 8.3 ou plus, Composer, Node.js et MySQL (par exemple avec XAMPP).
+
+1. Cloner le projet et installer les dépendances :
+   ```bash
+   git clone https://github.com/Alxisb0/RecipeShare
+   cd RecipeShare
+   composer install
+   npm install
+   ```
+
+2. Créer le fichier de configuration :
+   ```bash
+   copy .env.example .env        # Windows (cp sous macOS / Linux)
+   php artisan key:generate
+   ```
+   Par défaut, `.env` utilise MySQL sur `127.0.0.1:3306`, avec la base `recipeshare`, l'utilisateur `root` et un mot de passe vide.
+
+3. Démarrer MySQL, puis créer les tables et les données de démo :
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+   Si Laravel propose de créer la base `recipeshare`, répondre **yes**.
+
+4. Lancer le site :
+   ```bash
+   composer run dev
+   ```
+   Le site est accessible sur **http://localhost:8000**.
+
+> ⚠️ `migrate:fresh` efface toute la base avant de la recréer.
+
+---
+
+## Comptes de démonstration
+
+Tous les comptes ont le mot de passe **`password`**.
+
+| Compte | Email |
+|---|---|
+| Administrateur | `admin@recipeshare.fr` |
+| Membre de test | `test@example.com` |
+| Membres | `camille@`, `lucas@`, `emma@`, `hugo@`, `lea@`, `nathan@`, `chloe@`, `thomas@`, `ines@`, `julien@` + `recipeshare.fr` |
+
+La démo contient 32 recettes dans 6 catégories, avec leurs ingrédients et leurs allergènes, ainsi que des commentaires, des likes et des favoris.
+
+---
+
+## Organisation du code (MVC)
+
+```
+routes/web.php              → les URL et le contrôleur appelé pour chacune
+app/Http/Controllers/       → la logique (Recipe, Comment, User, Session, Like, Favorite, Admin, Category)
+app/Models/                 → les modèles Eloquent et leurs relations
+app/Providers/AppServiceProvider.php → les Gates (droits)
+database/migrations/        → la structure des tables
+database/seeders/           → les données de départ et de démo
+resources/views/            → les pages Blade (layout commun dans components/layout.blade.php)
+public/photos/              → les photos envoyées par les membres
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**Les tables :**
+- `users`
+- `categories`
+- `recipes`
+- `ingredients` (liste commune) et `recipe_ingredients` (ingrédients d'une recette, avec leur quantité)
+- `allergens` et `allergen_recipe`
+- `comments`, `likes` et `favorites`
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Sécurité
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Mots de passe hachés avec `Hash::make`
+- Jeton `@csrf` sur tous les formulaires
+- Validation de toutes les données envoyées, avec des limites de longueur
+- Droits contrôlés par les Gates :
+  - un membre ne modifie que ses propres recettes et son profil ;
+  - l'auteur ou un admin peut supprimer une recette ou un commentaire ;
+  - seuls les admins accèdent à l'espace d'administration.
+- Photos : seules les images `jpg`, `jpeg`, `png`, `gif` et `webp` de 2 Mo maximum sont acceptées
+- Confirmation demandée avant chaque suppression
