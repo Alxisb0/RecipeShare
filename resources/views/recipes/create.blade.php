@@ -10,7 +10,7 @@
 
             <div>
                 <label for="title" class="block font-medium mb-1">Nom de la recette</label>
-                <input type="text" id="title" name="title" value="{{ old('title') }}" class="w-full border rounded px-3 py-2">
+                <input type="text" id="title" name="title" maxlength="255" value="{{ old('title') }}" class="w-full border rounded px-3 py-2">
                 @error('title')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
@@ -30,7 +30,7 @@
 
             <div>
                 <label for="description" class="block font-medium mb-1">Description</label>
-                <textarea id="description" name="description" rows="3" class="w-full border rounded px-3 py-2">{{ old('description') }}</textarea>
+                <textarea id="description" name="description" maxlength="2000" rows="3" class="w-full border rounded px-3 py-2">{{ old('description') }}</textarea>
                 @error('description')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
@@ -49,8 +49,8 @@
                 <div class="space-y-2">
                     @for ($i = 0; $i < 8; $i++)
                         <div class="flex gap-2">
-                            <input type="text" name="ingredients[]" list="liste-ingredients" placeholder="Ingrédient" class="flex-1 border rounded px-3 py-2">
-                            <input type="text" name="quantities[]" placeholder="Quantité (ex : 200 g)" class="w-48 border rounded px-3 py-2">
+                            <input type="text" name="ingredients[]" maxlength="100" list="liste-ingredients" placeholder="Ingrédient" class="flex-1 border rounded px-3 py-2">
+                            <input type="text" name="quantities[]" maxlength="50" placeholder="Quantité (ex : 200 g)" class="w-48 border rounded px-3 py-2">
                         </div>
                     @endfor
                 </div>
@@ -58,7 +58,10 @@
 
             <div>
                 <label for="steps" class="block font-medium mb-1">Étapes de préparation</label>
-                <textarea id="steps" name="steps" rows="6" class="w-full border rounded px-3 py-2">{{ old('steps') }}</textarea>
+                <textarea id="steps" name="steps" maxlength="10000" rows="6" class="w-full border rounded px-3 py-2">{{ old('steps') }}</textarea>
+                @error('ingredients.*')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
                 @error('steps')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror

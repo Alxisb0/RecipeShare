@@ -160,9 +160,12 @@ class RecipeController extends Controller
     {
         $request->validate([
             'title' => 'required|max:255',
-            'description' => 'required',
-            'steps' => 'required',
+            'description' => 'required|max:2000',
+            'steps' => 'required|max:10000',
             'category_id' => 'required|exists:categories,id',
+            'ingredients.*' => 'nullable|max:100',
+            'quantities.*' => 'nullable|max:50',
+            'allergens.*' => 'exists:allergens,id',
             'image' => 'nullable|image|max:2048',
         ]);
     }
@@ -214,7 +217,11 @@ class RecipeController extends Controller
             $this->deleteImage($recipe->image);
         }
 
-        $extension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
+        $extension = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        if (! in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+            return null;
+        }
+
         $fileName = 'recipe_' . Auth::id() . '_' . time() . '.' . $extension;
         move_uploaded_file($_FILES['image']['tmp_name'], public_path('photos/' . $fileName));
 

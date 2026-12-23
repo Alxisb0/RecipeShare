@@ -10,7 +10,7 @@
 
         <form method="POST" action="/categories" class="flex gap-3 mb-2">
             @csrf
-            <input type="text" name="name" placeholder="Nouvelle catégorie" class="flex-1 border rounded px-3 py-2">
+            <input type="text" name="name" maxlength="255" placeholder="Nouvelle catégorie" class="flex-1 border rounded px-3 py-2">
             <button type="submit" class="bg-orange-600 text-white rounded px-4 py-2 hover:bg-orange-700">Ajouter</button>
         </form>
         @error('name')

@@ -10,7 +10,7 @@
 
             <div>
                 <label for="name" class="block font-medium mb-1">Nom</label>
-                <input type="text" id="name" name="name" value="{{ old('name') }}" class="w-full border rounded px-3 py-2">
+                <input type="text" id="name" name="name" maxlength="255" value="{{ old('name') }}" class="w-full border rounded px-3 py-2">
                 @error('name')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror

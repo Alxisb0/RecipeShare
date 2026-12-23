@@ -67,11 +67,18 @@ class UserController extends Controller
         $user->name = request('name');
         $user->bio = request('bio');
 
-        if ($_FILES['photo']['error'] == 0) {
-            $extension = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
-            $fileName = 'user_' . $user->id . '_' . time() . '.' . $extension;
-            move_uploaded_file($_FILES['photo']['tmp_name'], public_path('photos/' . $fileName));
-            $user->photo = $fileName;
+        if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
+            $extension = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
+
+            if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+                if ($user->photo && file_exists(public_path('photos/' . $user->photo))) {
+                    unlink(public_path('photos/' . $user->photo));
+                }
+
+                $fileName = 'user_' . $user->id . '_' . time() . '.' . $extension;
+                move_uploaded_file($_FILES['photo']['tmp_name'], public_path('photos/' . $fileName));
+                $user->photo = $fileName;
+            }
         }
 
         $user->save();
@@ -82,6 +89,10 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         Gate::authorize('admin');
+
+        if ($user->id == Auth::id()) {
+            return redirect('/admin');
+        }
 
         $user->delete();
 

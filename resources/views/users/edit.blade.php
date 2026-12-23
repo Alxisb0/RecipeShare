@@ -11,7 +11,7 @@
 
             <div>
                 <label for="name" class="block font-medium mb-1">Nom</label>
-                <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" class="w-full border rounded px-3 py-2">
+                <input type="text" id="name" name="name" maxlength="255" value="{{ old('name', $user->name) }}" class="w-full border rounded px-3 py-2">
                 @error('name')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
@@ -19,7 +19,7 @@
 
             <div>
                 <label for="bio" class="block font-medium mb-1">Bio</label>
-                <textarea id="bio" name="bio" rows="4" class="w-full border rounded px-3 py-2">{{ old('bio', $user->bio) }}</textarea>
+                <textarea id="bio" name="bio" rows="4" maxlength="1000" class="w-full border rounded px-3 py-2">{{ old('bio', $user->bio) }}</textarea>
                 @error('bio')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror

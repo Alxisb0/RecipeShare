@@ -90,7 +90,7 @@
             <div class="border-b py-3 flex justify-between gap-4">
                 <div class="flex gap-3">
                     <a href="/users/{{ $comment->user->id }}" class="shrink-0">@if ($comment->user->photo)<img src="/photos/{{ $comment->user->photo }}" alt="" class="w-9 h-9 rounded-full object-cover">@else<span class="w-9 h-9 rounded-full bg-orange-200 text-orange-700 text-sm font-bold flex items-center justify-center">{{ mb_substr($comment->user->name, 0, 1) }}</span>@endif</a>
-                    <p><a href="/users/{{ $comment->user->id }}" class="font-semibold hover:text-orange-600">{{ $comment->user->name }}</a><br>{{ $comment->content }}</p>
+                    <p class="break-words min-w-0"><a href="/users/{{ $comment->user->id }}" class="font-semibold hover:text-orange-600">{{ $comment->user->name }}</a><br>{{ $comment->content }}</p>
                 </div>
                 @can('delete-comment', $comment)
                     <form method="POST" action="/comments/{{ $comment->id }}" onsubmit="return confirm('Supprimer ce commentaire ?')">
@@ -105,8 +105,8 @@
         @if (Auth::check())
             <form method="POST" action="/recipes/{{ $recipe->id }}/comments" class="mt-6">
                 @csrf
-                <label for="content" class="block font-medium mb-1">Ajouter un commentaire</label>
-                <textarea id="content" name="content" rows="3" class="w-full border rounded px-3 py-2">{{ old('content') }}</textarea>
+                <label for="content" class="block font-medium mb-1">Ajouter un commentaire <span class="text-sm text-gray-500 font-normal">(1000 caractères maximum)</span></label>
+                <textarea id="content" name="content" rows="3" maxlength="1000" class="w-full border rounded px-3 py-2">{{ old('content') }}</textarea>
                 @error('content')
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
