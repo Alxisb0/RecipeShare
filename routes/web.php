@@ -4,13 +4,21 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home');
-});
+Route::get('/', [RecipeController::class, 'home']);
+
+Route::get('/recipes', [RecipeController::class, 'index']);
+Route::get('/recipes/create', [RecipeController::class, 'create']);
+Route::post('/recipes', [RecipeController::class, 'store']);
+Route::get('/recipes/{id}', [RecipeController::class, 'show']);
+Route::get('/recipes/{id}/edit', [RecipeController::class, 'edit']);
+Route::patch('/recipes/{id}', [RecipeController::class, 'update']);
+Route::delete('/recipes/{id}', [RecipeController::class, 'destroy']);
+Route::post('/recipes/{id}/comments', [RecipeController::class, 'comment']);
 
 Route::get('/users/create', [UserController::class, 'create']);
 Route::post('/users', [UserController::class, 'store']);
