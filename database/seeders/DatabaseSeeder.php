@@ -1,6 +1,6 @@
 <?php
 
-// Remplit la base avec les données de départ : comptes de démo, listes communes et recettes.
+// Remplit la base avec les données de départ : comptes de démo, listes communes, puis membres et recettes de démonstration.
 
 namespace Database\Seeders;
 
@@ -17,15 +17,15 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'bio' => 'Compte de test pour essayer le site.',
         ]);
 
         User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@recipeshare.fr',
+            'bio' => "Administrateur de RecipeShare.",
             'is_admin' => true,
         ]);
-
-        User::factory(3)->create();
 
         $this->call([
             IngredientSeeder::class,
