@@ -13,6 +13,10 @@
             <div class="flex items-center gap-6">
                 <a href="/" class="text-2xl font-bold text-orange-600">RecipeShare</a>
                 {{-- Liens des recettes --}}
+                <a href="/recipes" class="hover:text-orange-600">Recettes</a>
+                @if (Auth::check())
+                    <a href="/recipes/create" class="hover:text-orange-600">Publier une recette</a>
+                @endif
             </div>
 
             <div class="flex items-center gap-4">

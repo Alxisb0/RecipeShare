@@ -1,113 +1,74 @@
+{{-- Liste des recettes avec recherche par nom et filtres (catégorie, ingrédient, sans allergène). --}}
 <x-layout>
     <x-slot:title>Recettes - RecipeShare</x-slot>
 
-    <h1 class="text-3xl font-bold mb-6">Liste des recettes</h1>
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Les recettes</h1>
+        @if (Auth::check())
+            <a href="/recipes/create" class="bg-orange-600 text-white rounded px-4 py-2 font-semibold hover:bg-orange-700">Publier une recette</a>
+        @endif
+    </div>
 
-    <a href="/recipes/create"
-       class="bg-blue-600 text-white px-4 py-2 rounded">
-        Ajouter une recette
-    </a>
-
-    <h2 class="text-xl font-bold mt-8 mb-4">Rechercher une recette</h2>
-
-    <form action="/recipes" method="GET" class="mb-8">
-
-        <label for="search">Nom de la recette :</label>
-        <input type="text" name="search" id="search"
-               value="{{ request('search') }}"
-               placeholder="Exemple : gâteau au chocolat">
-
-        <br><br>
-
-        <label for="category_id">Catégorie :</label>
-        <select name="category_id" id="category_id">
-            <option value="">Toutes les catégories</option>
-
-            @foreach($categories as $category)
-                <option value="{{ $category->id }}"
-                    {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                    {{ $category->name }}
-                </option>
-            @endforeach
-        </select>
-
-        <br><br>
-
-        <label for="ingredient_id">Ingrédient :</label>
-        <select name="ingredient_id" id="ingredient_id">
-            <option value="">Tous les ingrédients</option>
-
-            @foreach($ingredients as $ingredient)
-                <option value="{{ $ingredient->id }}"
-                    {{ request('ingredient_id') == $ingredient->id ? 'selected' : '' }}>
-                    {{ $ingredient->name }}
-                </option>
-            @endforeach
-        </select>
-
-        <br><br>
-
-        <label for="allergen_id">Allergène :</label>
-        <select name="allergen_id" id="allergen_id">
-            <option value="">Tous les allergènes</option>
-
-            @foreach($allergens as $allergen)
-                <option value="{{ $allergen->id }}"
-                    {{ request('allergen_id') == $allergen->id ? 'selected' : '' }}>
-                    {{ $allergen->name }}
-                </option>
-            @endforeach
-        </select>
-
-        <br><br>
-
-        <button type="submit"
-                class="bg-blue-600 text-white px-4 py-2 rounded">
-            Rechercher
-        </button>
-
-        <a href="/recipes" class="ml-2 underline">
-            Réinitialiser les filtres
-        </a>
-    </form>
-
-    <h2 class="text-xl font-bold mb-4">Résultats</h2>
-
-    @forelse($recipes as $recipe)
-
-        <div class="border rounded p-4 mb-4">
-
-            <h3 class="text-xl font-bold">{{ $recipe->title }}</h3>
-
-            <p>{{ $recipe->description }}</p>
-
-            <p>Catégorie : {{ $recipe->category->name }}</p>
-
-            <a href="/recipes/{{ $recipe->id }}"
-               class="text-blue-600 underline">
-                Voir la recette
-            </a>
-
-            <a href="/recipes/{{ $recipe->id }}/edit"
-               class="text-blue-600 underline ml-3">
-                Modifier
-            </a>
-
-            <form action="/recipes/{{ $recipe->id }}" method="POST">
-                @csrf
-                @method('DELETE')
-
-                <button type="submit" class="text-red-600">
-                    Supprimer
-                </button>
-            </form>
-
+    <form method="GET" action="/recipes" class="bg-white rounded-lg shadow p-4 mb-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="lg:col-span-2">
+            <label for="search" class="block text-sm font-medium mb-1">Nom de la recette</label>
+            <input type="text" id="search" name="search" value="{{ request('search') }}" placeholder="ex : crêpes" class="w-full border rounded px-3 py-2">
         </div>
 
-    @empty
+        <div>
+            <label for="category_id" class="block text-sm font-medium mb-1">Catégorie</label>
+            <select id="category_id" name="category_id" class="w-full border rounded px-3 py-2">
+                <option value="">Toutes</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @if (request('category_id') == $category->id) selected @endif>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
 
-        <p>Aucune recette ne correspond à votre recherche.</p>
+        <div>
+            <label for="ingredient_id" class="block text-sm font-medium mb-1">Avec l'ingrédient</label>
+            <select id="ingredient_id" name="ingredient_id" class="w-full border rounded px-3 py-2">
+                <option value="">Tous</option>
+                @foreach ($ingredients as $ingredient)
+                    <option value="{{ $ingredient->id }}" @if (request('ingredient_id') == $ingredient->id) selected @endif>{{ $ingredient->name }}</option>
+                @endforeach
+            </select>
+        </div>
 
-    @endforelse
+        <div>
+            <label for="allergen_id" class="block text-sm font-medium mb-1">Sans l'allergène</label>
+            <select id="allergen_id" name="allergen_id" class="w-full border rounded px-3 py-2">
+                <option value="">Aucun filtre</option>
+                @foreach ($allergens as $allergen)
+                    <option value="{{ $allergen->id }}" @if (request('allergen_id') == $allergen->id) selected @endif>{{ $allergen->name }}</option>
+                @endforeach
+            </select>
+        </div>
 
+        <div class="sm:col-span-2 lg:col-span-5 flex gap-3">
+            <button type="submit" class="bg-orange-600 text-white rounded px-4 py-2 hover:bg-orange-700">Rechercher</button>
+            <a href="/recipes" class="border rounded px-4 py-2 hover:bg-gray-50">Réinitialiser</a>
+        </div>
+    </form>
+
+    @if (count($recipes) == 0)
+        <p class="text-gray-600">Aucune recette ne correspond à votre recherche.</p>
+    @else
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach ($recipes as $recipe)
+                <a href="/recipes/{{ $recipe->id }}" class="bg-white rounded-lg shadow hover:shadow-lg overflow-hidden">
+                    @if ($recipe->image)
+                        <img src="/photos/{{ $recipe->image }}" alt="{{ $recipe->title }}" class="w-full h-44 object-cover">
+                    @else
+                        <div class="w-full h-44 bg-orange-100 flex items-center justify-center text-5xl">🍽️</div>
+                    @endif
+                    <div class="p-4">
+                        <h2 class="text-lg font-bold">{{ $recipe->title }}</h2>
+                        <p class="text-sm text-gray-500">{{ $recipe->category->name }} · par {{ $recipe->user->name }}</p>
+                        <p class="text-sm text-gray-500 mt-1">❤️ {{ $recipe->likes->count() }} · 💬 {{ $recipe->comments->count() }}</p>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    @endif
 </x-layout>

@@ -1,5 +1,7 @@
 <?php
 
+// Remplit la liste des catégories de recettes.
+
 namespace Database\Seeders;
 
 use App\Models\Category;

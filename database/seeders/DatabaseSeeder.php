@@ -1,9 +1,10 @@
 <?php
 
+// Remplit la base avec les données de départ : comptes de démo, listes communes et recettes.
+
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\Recipe;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -24,12 +25,13 @@ class DatabaseSeeder extends Seeder
             'is_admin' => true,
         ]);
 
+        User::factory(3)->create();
+
         $this->call([
             IngredientSeeder::class,
             AllergenSeeder::class,
             CategorySeeder::class,
+            RecipeSeeder::class,
         ]);
-
-        Recipe::factory(10)->create();
     }
 }

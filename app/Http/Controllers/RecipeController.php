@@ -1,258 +1,250 @@
 <?php
 
+// Gère les recettes : accueil, liste avec recherche et filtres, détail, création, modification et suppression.
+
 namespace App\Http\Controllers;
 
-use App\Models\Recipe;
-use App\Models\Category;
-use App\Models\Ingredient;
-use App\Models\RecipeIngredient;
 use App\Models\Allergen;
-use App\Models\Comment;
+use App\Models\AllergenRecipe;
+use App\Models\Category;
+use App\Models\Favorite;
+use App\Models\Ingredient;
+use App\Models\Like;
+use App\Models\Recipe;
+use App\Models\RecipeIngredient;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class RecipeController extends Controller
 {
-    // Afficher toutes les recettes
- // Afficher les recettes avec recherche et filtres
-public function index(Request $request)
-{
-    $query = Recipe::with('category', 'recipeIngredients.ingredient', 'allergens');
+    public function home()
+    {
+        $recipes = Recipe::orderBy('created_at', 'desc')->take(6)->get();
 
-    if ($request->filled('search')) {
-        $query->where('title', 'like', '%' . $request->search . '%');
+        return view('home', ['recipes' => $recipes]);
     }
 
-    if ($request->filled('category_id')) {
-        $query->where('category_id', $request->category_id);
+    // Liste des recettes : recherche par nom, filtre par catégorie, par ingrédient et sans un allergène.
+    public function index()
+    {
+        $query = Recipe::where('title', 'like', '%' . request('search') . '%');
+
+        if (request('category_id')) {
+            $query = $query->where('category_id', request('category_id'));
+        }
+
+        $allRecipes = $query->orderBy('created_at', 'desc')->get();
+
+        $recipes = [];
+        foreach ($allRecipes as $recipe) {
+            if ($this->matchesFilters($recipe)) {
+                $recipes[] = $recipe;
+            }
+        }
+
+        return view('recipes.index', [
+            'recipes' => $recipes,
+            'categories' => Category::all(),
+            'ingredients' => Ingredient::all(),
+            'allergens' => Allergen::all(),
+        ]);
     }
 
-    if ($request->filled('ingredient_id')) {
-        $query->whereHas('recipeIngredients', function ($q) use ($request) {
-            $q->where('ingredient_id', $request->ingredient_id);
-        });
+    public function show(Recipe $recipe)
+    {
+        $hasLiked = Like::where('user_id', Auth::id())->where('recipe_id', $recipe->id)->first();
+        $hasFavorite = Favorite::where('user_id', Auth::id())->where('recipe_id', $recipe->id)->first();
+
+        return view('recipes.show', [
+            'recipe' => $recipe,
+            'hasLiked' => $hasLiked,
+            'hasFavorite' => $hasFavorite,
+        ]);
     }
 
-    if ($request->filled('allergen_id')) {
-        $query->whereHas('allergens', function ($q) use ($request) {
-            $q->where('allergens.id', $request->allergen_id);
-        });
-    }
-
-    $recipes = $query->latest()->get();
-
-    $categories = Category::all();
-    $ingredients = Ingredient::all();
-    $allergens = Allergen::all();
-
-    return view('recipes.index', compact(
-        'recipes',
-        'categories',
-        'ingredients',
-        'allergens'
-    ));
-}
-
-// Afficher les dernières recettes sur la page d'accueil
-public function home()
-{
-    $recipes = Recipe::with('category')
-        ->latest()
-        ->take(6)
-        ->get();
-
-    return view('home', compact('recipes'));
-}
-
-    // Afficher le formulaire de création
     public function create()
     {
-        $categories = Category::all();
-        $ingredients = Ingredient::all();
-        $allergens = Allergen::all();
+        if (! Auth::check()) {
+            return redirect('/login');
+        }
 
-        return view('recipes.create', compact('categories', 'ingredients', 'allergens'));
+        return view('recipes.create', [
+            'categories' => Category::all(),
+            'ingredients' => Ingredient::all(),
+            'allergens' => Allergen::all(),
+        ]);
     }
 
-    // Enregistrer une nouvelle recette
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required',
-            'description' => 'required',
-            'steps' => 'required',
-            'category_id' => 'required|exists:categories,id',
-            'ingredients' => 'nullable|array',
-            'ingredients.*' => 'nullable|string|max:255',
-            'quantities' => 'nullable|array',
-            'quantities.*' => 'nullable|string|max:255',
-            'allergens' => 'nullable|array',
-            'allergens.*' => 'exists:allergens,id',
-            'image' => 'nullable|image|max:2048',
-        ]);
-
-        $image = null;
-
-        if ($request->hasFile('image')) {
-            $image = $request->file('image')->store('recipes', 'public');
+        if (! Auth::check()) {
+            return redirect('/login');
         }
+
+        $this->validateRecipe($request);
 
         $recipe = Recipe::create([
-            'user_id' => 1,
-            'category_id' => $request->category_id,
-            'title' => $request->title,
-            'description' => $request->description,
-            'steps' => $request->steps,
-            'image' => $image,
+            'user_id' => Auth::id(),
+            'category_id' => request('category_id'),
+            'title' => request('title'),
+            'description' => request('description'),
+            'steps' => request('steps'),
+            'image' => $this->uploadImage(null),
         ]);
 
-        // Enregistrer les ingrédients et leurs quantités
-        if ($request->ingredients) {
-            foreach ($request->ingredients as $index => $ingredientName) {
-                $ingredientName = trim($ingredientName);
+        $this->saveIngredientsAndAllergens($recipe);
 
-                if ($ingredientName != '') {
-                    $ingredient = Ingredient::firstOrCreate([
-                        'name' => $ingredientName
-                    ]);
+        return redirect('/recipes/' . $recipe->id);
+    }
 
-                    RecipeIngredient::create([
-                        'recipe_id' => $recipe->id,
-                        'ingredient_id' => $ingredient->id,
-                        'quantity' => $request->quantities[$index] ?? null,
-                    ]);
-                }
-            }
+    public function edit(Recipe $recipe)
+    {
+        Gate::authorize('update-recipe', $recipe);
+
+        $selectedAllergens = [];
+        foreach ($recipe->allergens as $allergen) {
+            $selectedAllergens[] = $allergen->id;
         }
 
-        // Enregistrer les allergènes sélectionnés
-        $recipe->allergens()->sync($request->allergens ?? []);
-
-        return redirect('/recipes');
-    }
-
-    // Afficher une recette
-    public function show($id)
-    {
-        $recipe = Recipe::with([
-            'category',
-            'recipeIngredients.ingredient',
-            'allergens',
-            'comments.user'
-        ])->findOrFail($id);
-
-        return view('recipes.show', compact('recipe'));
-    }
-
-    // Afficher le formulaire de modification
-    public function edit($id)
-    {
-        $recipe = Recipe::with('recipeIngredients.ingredient', 'allergens')
-            ->findOrFail($id);
-
-        $categories = Category::all();
-        $ingredients = Ingredient::all();
-        $allergens = Allergen::all();
-
-        return view('recipes.edit', compact(
-            'recipe',
-            'categories',
-            'ingredients',
-            'allergens'
-        ));
-    }
-
-    // Enregistrer les modifications
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'title' => 'required',
-            'description' => 'required',
-            'steps' => 'required',
-            'category_id' => 'required|exists:categories,id',
-            'ingredients' => 'nullable|array',
-            'ingredients.*' => 'nullable|string|max:255',
-            'quantities' => 'nullable|array',
-            'quantities.*' => 'nullable|string|max:255',
-            'allergens' => 'nullable|array',
-            'allergens.*' => 'exists:allergens,id',
-            'image' => 'nullable|image|max:2048',
+        return view('recipes.edit', [
+            'recipe' => $recipe,
+            'categories' => Category::all(),
+            'ingredients' => Ingredient::all(),
+            'allergens' => Allergen::all(),
+            'selectedAllergens' => $selectedAllergens,
         ]);
+    }
 
-        $recipe = Recipe::findOrFail($id);
+    public function update(Request $request, Recipe $recipe)
+    {
+        Gate::authorize('update-recipe', $recipe);
 
-        $image = $recipe->image;
+        $this->validateRecipe($request);
 
-        if ($request->hasFile('image')) {
-            if ($recipe->image) {
-                Storage::disk('public')->delete($recipe->image);
-            }
+        $recipe->title = request('title');
+        $recipe->description = request('description');
+        $recipe->steps = request('steps');
+        $recipe->category_id = request('category_id');
 
-            $image = $request->file('image')->store('recipes', 'public');
+        $newImage = $this->uploadImage($recipe);
+        if ($newImage) {
+            $recipe->image = $newImage;
         }
 
-        $recipe->update([
-            'title' => $request->title,
-            'description' => $request->description,
-            'steps' => $request->steps,
-            'category_id' => $request->category_id,
-            'image' => $image,
-        ]);
+        $recipe->save();
 
-        // Remplacer les anciens ingrédients par les nouveaux
-        $recipe->recipeIngredients()->delete();
+        RecipeIngredient::where('recipe_id', $recipe->id)->delete();
+        AllergenRecipe::where('recipe_id', $recipe->id)->delete();
+        $this->saveIngredientsAndAllergens($recipe);
 
-        if ($request->ingredients) {
-            foreach ($request->ingredients as $index => $ingredientName) {
-                $ingredientName = trim($ingredientName);
-
-                if ($ingredientName != '') {
-                    $ingredient = Ingredient::firstOrCreate([
-                        'name' => $ingredientName
-                    ]);
-
-                    RecipeIngredient::create([
-                        'recipe_id' => $recipe->id,
-                        'ingredient_id' => $ingredient->id,
-                        'quantity' => $request->quantities[$index] ?? null,
-                    ]);
-                }
-            }
-        }
-
-        $recipe->allergens()->sync($request->allergens ?? []);
-
-        return redirect('/recipes/' . $id);
+        return redirect('/recipes/' . $recipe->id);
     }
 
-    // Enregistrer un commentaire
-    public function comment(Request $request, $id)
+    public function destroy(Recipe $recipe)
     {
-        $request->validate([
-            'content' => 'required'
-        ]);
+        Gate::authorize('delete-recipe', $recipe);
 
-        Comment::create([
-            'user_id' => 1,
-            'recipe_id' => $id,
-            'content' => $request->content,
-        ]);
-
-        return redirect('/recipes/' . $id);
-    }
-
-    // Supprimer une recette
-    public function destroy($id)
-    {
-        $recipe = Recipe::findOrFail($id);
-
-        if ($recipe->image) {
-            Storage::disk('public')->delete($recipe->image);
-        }
-
+        $this->deleteImage($recipe->image);
         $recipe->delete();
 
         return redirect('/recipes');
+    }
+
+    private function validateRecipe(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|max:255',
+            'description' => 'required',
+            'steps' => 'required',
+            'category_id' => 'required|exists:categories,id',
+            'image' => 'nullable|image|max:2048',
+        ]);
+    }
+
+    // Enregistre les lignes d'ingrédients (en créant l'ingrédient s'il n'existe pas encore) et les allergènes cochés.
+    private function saveIngredientsAndAllergens(Recipe $recipe)
+    {
+        $names = request('ingredients');
+        $quantities = request('quantities');
+
+        if ($names) {
+            foreach ($names as $index => $name) {
+                $name = trim($name);
+
+                if ($name != '') {
+                    $ingredient = Ingredient::where('name', $name)->first();
+
+                    if (! $ingredient) {
+                        $ingredient = Ingredient::create(['name' => $name]);
+                    }
+
+                    RecipeIngredient::create([
+                        'recipe_id' => $recipe->id,
+                        'ingredient_id' => $ingredient->id,
+                        'quantity' => $quantities[$index],
+                    ]);
+                }
+            }
+        }
+
+        if (request('allergens')) {
+            foreach (request('allergens') as $allergenId) {
+                AllergenRecipe::create([
+                    'recipe_id' => $recipe->id,
+                    'allergen_id' => $allergenId,
+                ]);
+            }
+        }
+    }
+
+    // Déplace la photo envoyée dans public/photos et renvoie son nom (ou null si aucune photo).
+    private function uploadImage($recipe)
+    {
+        if (! isset($_FILES['image']) || $_FILES['image']['error'] != 0) {
+            return null;
+        }
+
+        if ($recipe) {
+            $this->deleteImage($recipe->image);
+        }
+
+        $extension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
+        $fileName = 'recipe_' . Auth::id() . '_' . time() . '.' . $extension;
+        move_uploaded_file($_FILES['image']['tmp_name'], public_path('photos/' . $fileName));
+
+        return $fileName;
+    }
+
+    private function deleteImage($fileName)
+    {
+        if ($fileName && file_exists(public_path('photos/' . $fileName))) {
+            unlink(public_path('photos/' . $fileName));
+        }
+    }
+
+    private function matchesFilters(Recipe $recipe)
+    {
+        if (request('ingredient_id')) {
+            $found = false;
+            foreach ($recipe->recipeIngredients as $line) {
+                if ($line->ingredient_id == request('ingredient_id')) {
+                    $found = true;
+                }
+            }
+            if (! $found) {
+                return false;
+            }
+        }
+
+        if (request('allergen_id')) {
+            foreach ($recipe->allergens as $allergen) {
+                if ($allergen->id == request('allergen_id')) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }

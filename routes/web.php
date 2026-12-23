@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\RecipeController;
@@ -14,11 +15,13 @@ Route::get('/', [RecipeController::class, 'home']);
 Route::get('/recipes', [RecipeController::class, 'index']);
 Route::get('/recipes/create', [RecipeController::class, 'create']);
 Route::post('/recipes', [RecipeController::class, 'store']);
-Route::get('/recipes/{id}', [RecipeController::class, 'show']);
-Route::get('/recipes/{id}/edit', [RecipeController::class, 'edit']);
-Route::patch('/recipes/{id}', [RecipeController::class, 'update']);
-Route::delete('/recipes/{id}', [RecipeController::class, 'destroy']);
-Route::post('/recipes/{id}/comments', [RecipeController::class, 'comment']);
+Route::get('/recipes/{recipe}', [RecipeController::class, 'show']);
+Route::get('/recipes/{recipe}/edit', [RecipeController::class, 'edit']);
+Route::patch('/recipes/{recipe}', [RecipeController::class, 'update']);
+Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy']);
+
+Route::post('/recipes/{recipe}/comments', [CommentController::class, 'store']);
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
 
 Route::get('/users/create', [UserController::class, 'create']);
 Route::post('/users', [UserController::class, 'store']);
