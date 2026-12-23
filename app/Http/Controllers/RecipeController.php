@@ -25,7 +25,7 @@ class RecipeController extends Controller
         return view('home', ['recipes' => $recipes]);
     }
 
-    // Liste des recettes : recherche par nom, filtre par catégorie, par ingrédient et sans un allergène.
+    // Liste des recettes (12 par page) : recherche par nom, filtre par catégorie, par ingrédient et sans un allergène.
     public function index()
     {
         $query = Recipe::where('title', 'like', '%' . request('search') . '%');
@@ -34,19 +34,29 @@ class RecipeController extends Controller
             $query = $query->where('category_id', request('category_id'));
         }
 
-        $allRecipes = $query->orderBy('created_at', 'desc')->get();
-
-        $ingredient = null;
         if (request('ingredient')) {
+            $recipeIds = [];
             $ingredient = Ingredient::where('name', request('ingredient'))->first();
+
+            if ($ingredient) {
+                foreach ($ingredient->recipeIngredients as $line) {
+                    $recipeIds[] = $line->recipe_id;
+                }
+            }
+
+            $query = $query->whereIn('id', $recipeIds);
         }
 
-        $recipes = [];
-        foreach ($allRecipes as $recipe) {
-            if ($this->matchesFilters($recipe, $ingredient)) {
-                $recipes[] = $recipe;
+        if (request('allergen_id')) {
+            $recipeIds = [];
+            foreach (AllergenRecipe::where('allergen_id', request('allergen_id'))->get() as $line) {
+                $recipeIds[] = $line->recipe_id;
             }
+
+            $query = $query->whereNotIn('id', $recipeIds);
         }
+
+        $recipes = $query->orderBy('created_at', 'desc')->paginate(12)->withQueryString();
 
         return view('recipes.index', [
             'recipes' => $recipes,
@@ -233,34 +243,5 @@ class RecipeController extends Controller
         if ($fileName && file_exists(public_path('photos/' . $fileName))) {
             unlink(public_path('photos/' . $fileName));
         }
-    }
-
-    private function matchesFilters(Recipe $recipe, $ingredient)
-    {
-        if (request('ingredient')) {
-            if (! $ingredient) {
-                return false;
-            }
-
-            $found = false;
-            foreach ($recipe->recipeIngredients as $line) {
-                if ($line->ingredient_id == $ingredient->id) {
-                    $found = true;
-                }
-            }
-            if (! $found) {
-                return false;
-            }
-        }
-
-        if (request('allergen_id')) {
-            foreach ($recipe->allergens as $allergen) {
-                if ($allergen->id == request('allergen_id')) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 }

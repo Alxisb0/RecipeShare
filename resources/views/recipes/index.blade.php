@@ -1,4 +1,4 @@
-{{-- Liste des recettes avec recherche par nom et filtres (catégorie, ingrédient, sans allergène). --}}
+{{-- Liste des recettes (12 par page) avec recherche par nom et filtres (catégorie, ingrédient, sans allergène). --}}
 <x-layout>
     <x-slot:title>Recettes - RecipeShare</x-slot>
 
@@ -51,7 +51,7 @@
         </div>
     </form>
 
-    @if (count($recipes) == 0)
+    @if ($recipes->count() == 0)
         <p class="text-gray-600">Aucune recette ne correspond à votre recherche.</p>
     @else
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -73,5 +73,19 @@
                 </a>
             @endforeach
         </div>
+
+        @if ($recipes->lastPage() > 1)
+            <div class="flex justify-center items-center gap-4 mt-8">
+                @if ($recipes->previousPageUrl())
+                    <a href="{{ $recipes->previousPageUrl() }}" class="border rounded px-4 py-2 bg-white hover:bg-gray-50">← Précédent</a>
+                @endif
+
+                <span class="text-gray-600">Page {{ $recipes->currentPage() }} sur {{ $recipes->lastPage() }}</span>
+
+                @if ($recipes->nextPageUrl())
+                    <a href="{{ $recipes->nextPageUrl() }}" class="border rounded px-4 py-2 bg-white hover:bg-gray-50">Suivant →</a>
+                @endif
+            </div>
+        @endif
     @endif
 </x-layout>
